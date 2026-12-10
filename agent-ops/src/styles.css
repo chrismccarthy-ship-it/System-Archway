@@ -74,7 +74,12 @@ label.lbl{display:block;font-size:11.5px;color:var(--mut);text-transform:upperca
 .grid{display:grid;gap:14px}
 .g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.g6{grid-template-columns:repeat(6,minmax(0,1fr))}
 @media (max-width:1200px){.g6{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:860px){#shell{grid-template-columns:1fr}#rail{display:none}.g2,.g3,.g4,.g6{grid-template-columns:1fr}#content{padding:16px}}
+#mobnav{display:none;grid-column:1/3;gap:4px;padding:6px 10px;overflow-x:auto;background:var(--panel);border-bottom:1px solid var(--line);scrollbar-width:none;-webkit-overflow-scrolling:touch}
+#mobnav::-webkit-scrollbar{display:none}
+#mobnav a{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:999px;font-size:12.5px;font-weight:600;color:var(--mut);text-decoration:none;border:1px solid transparent;white-space:nowrap}
+#mobnav a.on{color:var(--text);background:var(--panel2);border-color:var(--line2)}
+#mobnav .dot{width:6px;height:6px;border-radius:50%;background:var(--c-int);display:inline-block}#mobnav .dot.hot{background:var(--bad)}
+@media (max-width:860px){#shell{grid-template-columns:1fr;grid-template-rows:54px auto 1fr}#rail{display:none}#mobnav{display:flex}.hide-sm{display:none!important}#topnav{padding:0 12px;gap:6px}#topnav .brand small{display:none}.g2,.g3,.g4,.g6{grid-template-columns:1fr}#content{padding:14px 16px 32px}.page-h h1{font-size:19px}.row2,.row3{grid-template-columns:1fr}.drawer{left:0;width:auto!important;max-width:100vw}.drawer .dh{flex-wrap:wrap;gap:8px;padding:12px 14px}.drawer .dh h2{font-size:14px;flex:1 1 100%;order:-1}.drawer .db{padding:14px}#topnav{overflow-x:auto;scrollbar-width:none}#topnav .chip{white-space:nowrap;flex:0 0 auto}#topnav .btn{flex:0 0 auto}.tbl{font-size:12px}.chart-wrap{height:200px}}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
 .card.pad0{padding:0}
 .card h3{font-size:13px;font-weight:700;color:var(--text);display:flex;align-items:center;gap:8px;margin-bottom:10px}
