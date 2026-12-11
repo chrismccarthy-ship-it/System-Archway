@@ -16,13 +16,14 @@ export default function Observability() {
   const q = params.get("q") ?? "";
   const source = params.get("source") ?? "";
   const agent = params.get("agent") ?? "";
+  const workflow = params.get("workflow") ?? "";
   const range = params.get("range") ?? "7d";
   const set = (k: string, v: string) => { if (v) params.set(k, v); else params.delete(k); setParams(params, { replace: true }); };
   const cutoff = Date.now() - (range === "24h" ? 1 : range === "7d" ? 7 : 30) * 86_400_000;
 
   const list = useMemo(() => s.executions.filter((e) =>
-    new Date(e.createdAt).getTime() > cutoff && (!status || e.status === status) && (!source || e.source === source) && (!agent || e.agentId === agent) &&
-    (!q || `${e.workflowName} ${e.app.name} ${e.id} ${e.error?.message ?? ""} ${e.error?.code ?? ""}`.toLowerCase().includes(q.toLowerCase()))), [s.executions, cutoff, status, source, agent, q]);
+    new Date(e.createdAt).getTime() > cutoff && (!status || e.status === status) && (!source || e.source === source) && (!agent || e.agentId === agent) && (!workflow || e.workflowId === workflow) &&
+    (!q || `${e.workflowName} ${e.app.name} ${e.id} ${e.error?.message ?? ""} ${e.error?.code ?? ""}`.toLowerCase().includes(q.toLowerCase()))), [s.executions, cutoff, status, source, agent, workflow, q]);
   const counts = useMemo(() => Object.fromEntries(STATUSES.map((st) => [st, s.executions.filter((e) => e.status === st && new Date(e.createdAt).getTime() > cutoff).length])), [s.executions, cutoff]);
 
   const exportCsv = () => {
@@ -43,6 +44,7 @@ export default function Observability() {
           <select value={range} onChange={(e) => set("range", e.target.value)} style={{ width: 120 }}><option value="24h">Last 24h</option><option value="7d">Last 7 days</option><option value="30d">Last 30 days</option></select>
           <select value={source} onChange={(e) => set("source", e.target.value)} style={{ width: 140 }}><option value="">Any source</option><option>Event</option><option>Schedule</option><option>API Call</option></select>
           <select value={agent} onChange={(e) => set("agent", e.target.value)} style={{ width: 200 }}><option value="">Any agent</option>{s.agents.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select>
+          <select value={workflow} onChange={(e) => set("workflow", e.target.value)} style={{ width: 220 }}><option value="">Any workflow</option>{s.workflows.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}</select>
           <div className="tchips" style={{ marginLeft: "auto" }}>
             <button className={`tchip ${!status ? "on" : ""}`} onClick={() => set("status", "")}>All</button>
             {STATUSES.filter((st) => counts[st] > 0 || st === "ERRORED" || st === "COMPLETED").map((st) => <button key={st} className={`tchip ${status === st ? "on" : ""}`} onClick={() => set("status", status === st ? "" : st)}>{st.replace("_", " ")} <span className="mono" style={{ opacity: 0.7 }}>{counts[st]}</span></button>)}

@@ -1,6 +1,7 @@
 import { HashRouter, Navigate, Route, Routes } from "react-router-dom";
 import { StoreProvider } from "./lib/store";
 import Shell from "./components/Shell";
+import Bridge from "./components/Bridge";
 import Overview from "./pages/Overview";
 import Agents from "./pages/Agents";
 import Integrations from "./pages/Integrations";
@@ -13,6 +14,7 @@ import SettingsPage from "./pages/Settings";
 export default function App() {
   return (
     <StoreProvider>
+      <Bridge />
       <HashRouter>
         <Shell>
           <Routes>

@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import { useStore } from "../lib/store";
 import type { Incident, Severity } from "../lib/types";
 import { Card, Drawer, Empty, Sev, StatusChip, Chip, AppIcon } from "../components/ui";
@@ -18,11 +18,15 @@ const RUNBOOKS: Record<string, string[]> = {
 
 export default function Errors() {
   const s = useStore();
+  const [params, setParams] = useSearchParams();
+  const workflow = params.get("workflow") ?? "";
   const [status, setStatus] = useState<"open" | "acknowledged" | "resolved" | "all">("open");
   const [sev, setSev] = useState<Severity | "">("");
   const [sel, setSel] = useState<string | null>(null);
   const [exec, setExec] = useState<string | null>(null);
-  const list = useMemo(() => s.incidents.filter((i) => (status === "all" || i.status === status) && (!sev || i.severity === sev)).sort((a, b) => sevRank[b.severity] - sevRank[a.severity] || +new Date(b.lastSeen) - +new Date(a.lastSeen)), [s.incidents, status, sev]);
+  const wfOf = (i: Incident) => s.executions.find((e) => i.executionIds.includes(e.id))?.workflowId;
+  const list = useMemo(() => s.incidents.filter((i) => (status === "all" || i.status === status) && (!sev || i.severity === sev) && (!workflow || wfOf(i) === workflow)).sort((a, b) => sevRank[b.severity] - sevRank[a.severity] || +new Date(b.lastSeen) - +new Date(a.lastSeen)), // eslint-disable-next-line react-hooks/exhaustive-deps
+  [s.incidents, s.executions, status, sev, workflow]);
   const cnt = (st: Incident["status"]) => s.incidents.filter((i) => i.status === st).length;
   const inc = s.incidents.find((i) => i.id === sel);
   const execRec = s.executions.find((e) => e.id === exec);
@@ -35,6 +39,7 @@ export default function Errors() {
         <div><h1>Errors</h1><p>Failed executions grouped into incidents by workflow, error code and node. Acknowledge, assign, follow the runbook, retry, resolve. Alerts fire from the rules under Notifications.</p></div>
         <div className="actions">
           <div className="tchips">{(["open", "acknowledged", "resolved", "all"] as const).map((f) => <button key={f} className={`tchip ${status === f ? "on" : ""}`} onClick={() => setStatus(f)}>{f}{f !== "all" && <span className="mono" style={{ opacity: 0.7 }}> {cnt(f)}</span>}</button>)}</div>
+          {workflow && <button className="tchip on" title="Clear workflow filter" onClick={() => { params.delete("workflow"); setParams(params, { replace: true }); }}>{s.workflows.find((w) => w.id === workflow)?.name ?? workflow} ✕</button>}
           <select value={sev} onChange={(e) => setSev(e.target.value as Severity | "")} style={{ width: 130 }}><option value="">Any severity</option><option value="critical">critical</option><option value="high">high</option><option value="medium">medium</option><option value="low">low</option></select>
         </div>
       </div>

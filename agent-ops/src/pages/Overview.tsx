@@ -37,7 +37,7 @@ export default function Overview() {
     <>
       <div className="page-h">
         <div><h1>Overview</h1><p>Health of every agent and integration in the last 24 hours. Open an incident to see the trace, or jump to a page from the rail.</p></div>
-        <div className="actions"><Link className="btn primary" to="/agents?new=1">＋ New agent</Link><Link className="btn" to="/analytics">⎙ Build report</Link></div>
+        <div className="actions"><Link className="btn primary" to="/agents?new=1">＋ New agent</Link><Link className="btn" to="/analytics">⎙ Build report</Link><a className="btn" href="archway.html?template=agentfabric&live=1" title="Open the architecture canvas with this console's health overlaid on the diagram">⇆ Live on canvas</a></div>
       </div>
       {s.liveError && <div className="banner">Cobalt sync failed: {s.liveError}. Showing nothing until it recovers — check the session token in Settings.</div>}
       {s.settings.mode === "demo" && <div className="banner info">Demo data is deterministic and generated in the browser. Add a Cobalt session token in <Link to="/settings">Settings</Link> to read your real executions, apps and workflows.</div>}

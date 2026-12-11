@@ -100,6 +100,15 @@ Template fidelity was audited against the vendors' published references (Oct 202
 
 **Notifications** are simulated until *Live notification sends* is switched on in Settings, so you can demo the rules engine and see exact Slack Block Kit / Teams Adaptive Card / webhook payloads with nothing leaving the browser. Email goes through a relay URL you provide (a Cobalt workflow, Power Automate flow or your own function that accepts `{to, from, subject, text, html}`), with a `mailto:` fallback.
 
+**Live overlay on the canvas.** Press **⚡ Live** in the canvas toolbar (or open `archway.html?template=agentfabric&live=1`, which the console's *Live on canvas* button does). The canvas loads `agent-ops.html?bridge=1` in a hidden iframe and receives a health snapshot over `postMessage`, so it works from `file://` and from any web host. With Live on:
+
+- Connections bound to a Cobalt workflow are recoloured by 24h success rate (green ≥95%, amber 85–95% or open incidents, red <85% or a critical incident), carry the rate in their label and a badge with open incident count. Systems bound to a Cobalt application get a status dot (connected / re-auth / not connected).
+- The Inspector gains a **Runtime · Agent Ops** section: pick the workflow or app to bind, see success rate, p95, incidents and the owning agent's guardrails, jump to the filtered Executions or Incidents page, **replay** the last run or last failure as a step-through on the diagram, or **retry** the failed execution without leaving the canvas.
+- **Analyze** adds runtime findings beside the design-time ones: integrations failing or degraded in production, PII connections served by an agent with masking off, connectors needing re-authentication, and workflows running in Cobalt that are not drawn on the diagram (undocumented integrations).
+- Bindings are saved in the architecture JSON (`schemaVersion: 3`: `nodes[].runtime.app`, `edges[].runtime.workflow`) so they round-trip through export, import and Git. **Auto-bind** matches by type and name when a diagram has no bindings yet.
+
+The **Agentic Integration Fabric** template ships pre-bound to the demo workflows, so the overlay lights up immediately.
+
 **Building it.** Source is in [`agent-ops/`](agent-ops/) (Vite + React + TypeScript). `npm install && npm run build` type-checks, bundles everything into one file and writes `agent-ops.html` to the repo root. `npm run dev` for a live-reload dev server.
 
 ## Disclaimer
