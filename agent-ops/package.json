@@ -1,0 +1,30 @@
+{
+  "name": "archway-agent-ops",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Archway Agent Ops — build, connect, observe and report on AI agents and integrations (Cobalt / Refold SDK).",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build && node scripts/postbuild.mjs",
+    "preview": "vite preview",
+    "typecheck": "tsc -b"
+  },
+  "dependencies": {
+    "@cobaltio/cobalt-js": "^8.9.1",
+    "@cobaltio/react-cobalt-js": "1.0.0-beta.19",
+    "lucide-react": "^0.470.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.1.0",
+    "recharts": "^2.15.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "@types/react-dom": "^18.3.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5",
+    "vite-plugin-singlefile": "^2.1.0"
+  }
+}

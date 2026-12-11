@@ -75,11 +75,41 @@ Template fidelity was audited against the vendors' published references (Oct 202
 
 ## Tech notes
 
-- Vanilla JavaScript, hand-rolled SVG rendering — no frameworks, no build step, no external JS
+- Canvas (`archway.html`): vanilla JavaScript, hand-rolled SVG rendering — no frameworks, no build step, no external JS. The Agent Ops console is a separate prebuilt single file (see below).
 - Fonts (Space Grotesk, IBM Plex Mono) from Google Fonts with system fallback
 - No localStorage/cookies; state is in-memory + JSON export
 - Mobile-friendly: pinch-zoom, touch targets, drawer library, slide-over inspector
 - Optional integrations (both degrade gracefully offline): Noun Project icons (OAuth 1.0a signed in-browser; keys stay in memory) and brand-from-URL (Clearbit/favicon + palette extraction)
+
+## Agent Ops console
+
+`agent-ops.html` is the run-time companion to the canvas: the canvas says *how* systems should connect, Agent Ops is where the AI agents and integrations that implement those connections are built, watched and reported on. Open it from the **⚙ Agent Ops** button in the toolbar, or double-click the file. Like the canvas it is a single self-contained HTML file.
+
+| Page | What it does |
+|---|---|
+| Overview | 24h health: executions, success rate, failures, p95, active agents, connected apps, open incidents |
+| Agents | Agent builder (identity → trigger → workflows & apps → model gateway → guardrails → review), pause / activate / duplicate |
+| Integrations | Application catalogue; in live mode each app renders Cobalt's `Config` component (OAuth / key connect, field mapping, workflow toggles) |
+| Executions | Every run with per-node trace, waterfall, attempts, inputs / outputs, retry and stop, CSV export |
+| Errors | Failures grouped into incidents by workflow + code + node; severity, acknowledge / assign / resolve, runbooks, bulk retry |
+| Notifications | Channels for **email**, **Slack**, **Microsoft Teams** and **custom webhooks** (PagerDuty, ServiceNow, your API); routing rules with severity, scope, error-rate threshold and cooldown; delivery log with payload preview |
+| Analytics & Reports | Volume, success by workflow, p50 / p95, errors by code and app, agent runs and model tokens, MTTA / MTTR, notification delivery; section toggles, CSV / JSON export, print to PDF |
+| Settings | Demo vs live mode, Cobalt session token and base URL, environment, live-send switch, theme |
+
+**Demo vs live.** Out of the box the console runs on deterministic demo data generated in the browser. Paste a Cobalt (Refold) linked-account **session token** in Settings and it switches to live mode: applications, workflows and executions come from the Cobalt frontend SDK (`@cobaltio/cobalt-js`), and the Integrations page embeds `@cobaltio/react-cobalt-js`. Agents, channels, rules and incident state live in this browser's `localStorage` under `archway.agentops.*` (Cobalt has no agent object of its own).
+
+**Notifications** are simulated until *Live notification sends* is switched on in Settings, so you can demo the rules engine and see exact Slack Block Kit / Teams Adaptive Card / webhook payloads with nothing leaving the browser. Email goes through a relay URL you provide (a Cobalt workflow, Power Automate flow or your own function that accepts `{to, from, subject, text, html}`), with a `mailto:` fallback.
+
+**Live overlay on the canvas.** Press **⚡ Live** in the canvas toolbar (or open `archway.html?template=agentfabric&live=1`, which the console's *Live on canvas* button does). The canvas loads `agent-ops.html?bridge=1` in a hidden iframe and receives a health snapshot over `postMessage`, so it works from `file://` and from any web host. With Live on:
+
+- Connections bound to a Cobalt workflow are recoloured by 24h success rate (green ≥95%, amber 85–95% or open incidents, red <85% or a critical incident), carry the rate in their label and a badge with open incident count. Systems bound to a Cobalt application get a status dot (connected / re-auth / not connected).
+- The Inspector gains a **Runtime · Agent Ops** section: pick the workflow or app to bind, see success rate, p95, incidents and the owning agent's guardrails, jump to the filtered Executions or Incidents page, **replay** the last run or last failure as a step-through on the diagram, or **retry** the failed execution without leaving the canvas.
+- **Analyze** adds runtime findings beside the design-time ones: integrations failing or degraded in production, PII connections served by an agent with masking off, connectors needing re-authentication, and workflows running in Cobalt that are not drawn on the diagram (undocumented integrations).
+- Bindings are saved in the architecture JSON (`schemaVersion: 3`: `nodes[].runtime.app`, `edges[].runtime.workflow`) so they round-trip through export, import and Git. **Auto-bind** matches by type and name when a diagram has no bindings yet.
+
+The **Agentic Integration Fabric** template ships pre-bound to the demo workflows, so the overlay lights up immediately.
+
+**Building it.** Source is in [`agent-ops/`](agent-ops/) (Vite + React + TypeScript). `npm install && npm run build` type-checks, bundles everything into one file and writes `agent-ops.html` to the repo root. `npm run dev` for a live-reload dev server.
 
 ## Disclaimer
 
