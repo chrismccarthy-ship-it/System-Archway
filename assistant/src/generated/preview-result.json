@@ -1,0 +1,667 @@
+{
+  "mode": "preview",
+  "model": "none",
+  "template": "Salesforce Service + Core Banking",
+  "templateKey": "sf_core_banking",
+  "rounds": [],
+  "analysisCalls": 0,
+  "notes": [],
+  "ok": true,
+  "name": "Salesforce Service + Core Banking",
+  "industry": "Salesforce · Retail Banking",
+  "assumptions": [],
+  "conflicts": [],
+  "needs_clarification": [],
+  "errors": [],
+  "archway": {
+    "name": "Salesforce Service + Core Banking",
+    "industry": "Salesforce · Retail Banking",
+    "generatedBy": "Archway",
+    "schemaVersion": 3,
+    "layout": "layer",
+    "nodes": [
+      {
+        "id": "customer",
+        "type": "customer",
+        "name": "Customer",
+        "category": "experience",
+        "layer": "experience",
+        "description": "A human customer of the institution.",
+        "position": {
+          "x": 506,
+          "y": 46
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "chat",
+        "type": "chat",
+        "name": "Voice and Chat",
+        "category": "experience",
+        "layer": "experience",
+        "description": "Web chat or messaging apps.",
+        "position": {
+          "x": 750,
+          "y": 46
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "service",
+        "type": "salesforce",
+        "name": "Service Cloud",
+        "category": "app",
+        "layer": "app",
+        "description": "CRM + engagement platform.",
+        "position": {
+          "x": 628,
+          "y": 346
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "agent",
+        "type": "agentforce",
+        "name": "Agentforce Service Agent",
+        "category": "ai",
+        "layer": "ai",
+        "description": "Salesforce agentic AI runtime.",
+        "position": {
+          "x": 140,
+          "y": 196
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "mcp",
+        "type": "mcp",
+        "name": "MCP Server",
+        "category": "ai",
+        "layer": "ai",
+        "description": "Publishes a short list of governed banking tools to the agent.",
+        "position": {
+          "x": 384,
+          "y": 196
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "mule",
+        "type": "mulesoft",
+        "name": "MuleSoft",
+        "category": "integration",
+        "layer": "integration",
+        "description": "API-led layer in front of every system of record.",
+        "position": {
+          "x": 628,
+          "y": 496
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "core",
+        "type": "core-banking",
+        "name": "Core Banking",
+        "category": "core",
+        "layer": "core",
+        "description": "System of record — accounts, ledger, transactions.",
+        "position": {
+          "x": 506,
+          "y": 796
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "pay",
+        "type": "payments",
+        "name": "Payments",
+        "category": "core",
+        "layer": "core",
+        "description": "Payment initiation, clearing, settlement.",
+        "position": {
+          "x": 750,
+          "y": 796
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "fraud",
+        "type": "fraud-ml",
+        "name": "Fraud Scoring",
+        "category": "ai",
+        "layer": "ai",
+        "description": "Real-time transaction risk scoring.",
+        "position": {
+          "x": 628,
+          "y": 196
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "custdb",
+        "type": "database",
+        "name": "Customer Database",
+        "category": "data",
+        "layer": "data",
+        "description": "Transactional relational store.",
+        "position": {
+          "x": 750,
+          "y": 646
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "data",
+        "type": "datacloud",
+        "name": "Data 360",
+        "category": "data",
+        "layer": "data",
+        "description": "Customer data platform / lakehouse.",
+        "position": {
+          "x": 506,
+          "y": 646
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "trust",
+        "type": "llm-gateway",
+        "name": "Einstein Trust Layer",
+        "category": "ai",
+        "layer": "ai",
+        "description": "Masks personal data, checks toxicity and keeps an audit trail before any prompt reaches the model.",
+        "position": {
+          "x": 872,
+          "y": 196
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      },
+      {
+        "id": "llm",
+        "type": "llm",
+        "name": "LLM",
+        "category": "ai",
+        "layer": "ai",
+        "description": "The model behind the agent. It only receives masked prompts.",
+        "position": {
+          "x": 1116,
+          "y": 196
+        },
+        "colors": {
+          "primary": null,
+          "secondary": null,
+          "gradient": "none"
+        },
+        "runtime": null
+      }
+    ],
+    "edges": [
+      {
+        "id": "ae1",
+        "source": "customer",
+        "target": "chat",
+        "protocol": "Human",
+        "label": null,
+        "communicationType": "human",
+        "authentication": "Biometric / MFA",
+        "payload": "—",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": false
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae2",
+        "source": "chat",
+        "target": "service",
+        "protocol": "REST",
+        "label": "conversation",
+        "communicationType": "sync",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": false
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae3",
+        "source": "service",
+        "target": "agent",
+        "protocol": "Agent API",
+        "label": "conversation turn",
+        "communicationType": "sync",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": false
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae4",
+        "source": "agent",
+        "target": "data",
+        "protocol": "Vector Query",
+        "label": "ground on profile",
+        "communicationType": "sync",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": false
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae5",
+        "source": "agent",
+        "target": "mcp",
+        "protocol": "MCP",
+        "label": "governed tools",
+        "communicationType": "sync",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": true
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae6",
+        "source": "mcp",
+        "target": "mule",
+        "protocol": "REST",
+        "label": "tool call",
+        "communicationType": "sync",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": true
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae7",
+        "source": "mule",
+        "target": "core",
+        "protocol": "REST",
+        "label": "getAccount",
+        "communicationType": "sync",
+        "authentication": "mTLS + OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": true
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae8",
+        "source": "mule",
+        "target": "pay",
+        "protocol": "REST",
+        "label": "initiate payment",
+        "communicationType": "sync",
+        "authentication": "mTLS + OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": false,
+          "financial": true
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae9",
+        "source": "mule",
+        "target": "fraud",
+        "protocol": "REST",
+        "label": "score transaction",
+        "communicationType": "sync",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": false,
+          "financial": true
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae10",
+        "source": "mule",
+        "target": "custdb",
+        "protocol": "JDBC",
+        "label": "customer record",
+        "communicationType": "sync",
+        "authentication": "Service Account",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": false
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae11",
+        "source": "custdb",
+        "target": "data",
+        "protocol": "Zero-Copy",
+        "label": "customer 360",
+        "communicationType": "virtual",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": false
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae12",
+        "source": "agent",
+        "target": "trust",
+        "protocol": "LLM Inference",
+        "label": "prompt",
+        "communicationType": "sync",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": true,
+          "financial": false
+        },
+        "note": "",
+        "runtime": null
+      },
+      {
+        "id": "ae13",
+        "source": "trust",
+        "target": "llm",
+        "protocol": "LLM Inference",
+        "label": "masked prompt",
+        "communicationType": "sync",
+        "authentication": "OAuth 2.0",
+        "payload": "JSON",
+        "encryption": "TLS 1.3",
+        "direction": "Request / Response",
+        "latency": "—",
+        "volume": "—",
+        "dataClassification": {
+          "pii": false,
+          "financial": false
+        },
+        "note": "",
+        "runtime": null
+      }
+    ],
+    "story": []
+  },
+  "analysis": {
+    "score": 69,
+    "counts": {
+      "high": 1,
+      "medium": 1,
+      "low": 1,
+      "pass": 4
+    },
+    "findings": [
+      {
+        "severity": "high",
+        "title": "AI direct database access",
+        "description": "Agentforce Service Agent queries Data 360 directly — unbounded reads, no field-level policy, injection surface.",
+        "recommendation": "Insert a service/API layer with per-tool scopes so the AI can only run approved queries.",
+        "nodes": [
+          "agent",
+          "data"
+        ],
+        "nodeNames": [
+          "Agentforce Service Agent",
+          "Data 360"
+        ],
+        "edges": [
+          "agent -> data (Vector Query)"
+        ],
+        "references": [
+          "OWASP Top 10 for LLM Apps — LLM06: Excessive Agency & LLM01: Prompt Injection",
+          "NIST SP 800-53 r5 — AC-6 Least Privilege",
+          "NIST SP 800-207 — Zero Trust Architecture"
+        ]
+      },
+      {
+        "severity": "medium",
+        "title": "Concentration risk on MuleSoft",
+        "description": "5 connections depend on MuleSoft. It is the right pattern — but now a tier-1 availability concern.",
+        "recommendation": "Run it highly available across zones, define circuit breakers in consumers, and load-test at 2× peak.",
+        "nodes": [
+          "mule"
+        ],
+        "nodeNames": [
+          "MuleSoft"
+        ],
+        "edges": [
+          "mcp -> mule (REST)",
+          "mule -> core (REST)",
+          "mule -> pay (REST)",
+          "mule -> fraud (REST)",
+          "mule -> custdb (JDBC)"
+        ],
+        "references": [
+          "FFIEC Business Continuity Management — single points of failure",
+          "EU DORA Art. 6–11 — ICT risk & resilience",
+          "AWS Well-Architected — Reliability: multi-AZ, throttling, circuit breaking"
+        ]
+      },
+      {
+        "severity": "low",
+        "title": "PII lands in the customer data platform without modeled consent",
+        "description": "2 connections carry PII into the customer data platform, but no consent management is modeled on the canvas.",
+        "recommendation": "Add a Consent Management component and show how consent governs profile use — on Salesforce, Data Spaces plus the Data Cloud consent data model scope which profiles and segments each brand or purpose may use.",
+        "nodes": [
+          "agent",
+          "data",
+          "custdb"
+        ],
+        "nodeNames": [
+          "Agentforce Service Agent",
+          "Data 360",
+          "Customer Database"
+        ],
+        "edges": [
+          "agent -> data (Vector Query)",
+          "custdb -> data (Zero-Copy)"
+        ],
+        "references": [
+          "GDPR Art. 7 — Conditions for Consent",
+          "GLBA Privacy Rule (16 CFR 313) — notice & opt-out",
+          "Salesforce Data Cloud — Data Spaces & consent data model"
+        ]
+      },
+      {
+        "severity": "pass",
+        "title": "Governed integration layer present",
+        "description": "Application traffic to systems of record is mediated by a reusable API layer.",
+        "recommendation": "Keep publishing system / process / experience APIs there rather than new point-to-point links.",
+        "nodes": [],
+        "nodeNames": [],
+        "edges": [],
+        "references": [
+          "TOGAF 10 — layered integration architecture",
+          "NIST SP 800-204 — Security for Microservices (API mediation)",
+          "PCI DSS v4.0.1 — Req. 7 Need-to-Know Access"
+        ]
+      },
+      {
+        "severity": "pass",
+        "title": "AI access is agent-governed",
+        "description": "AI reaches enterprise data only through MCP tools — scoped, auditable, revocable.",
+        "recommendation": "Add per-tool rate limits and log every tool invocation for model risk review.",
+        "nodes": [],
+        "nodeNames": [],
+        "edges": [],
+        "references": [
+          "Model Context Protocol specification — scoped, auditable tool access",
+          "OWASP Top 10 for LLM Apps — mitigations for LLM06",
+          "NIST AI RMF 1.0 — Govern: documented model access paths"
+        ]
+      },
+      {
+        "severity": "pass",
+        "title": "PII masked before the model",
+        "description": "Prompts pass an LLM gateway / trust layer; no connection carries raw PII into the LLM.",
+        "recommendation": "Keep prompt logs for audit and verify the masking dictionary covers account numbers, SSNs, and addresses.",
+        "nodes": [],
+        "nodeNames": [],
+        "edges": [],
+        "references": [
+          "OWASP LLM02 mitigation — redaction before inference",
+          "GDPR Art. 25 — Data Protection by Design",
+          "NIST Privacy Framework — CT.DP-P Disassociated Processing"
+        ]
+      },
+      {
+        "severity": "pass",
+        "title": "Zero-copy data access in use",
+        "description": "Some data is federated in place rather than duplicated — fewer copies, one source of truth, lower egress.",
+        "recommendation": "Confirm query-time performance SLAs and access policies on the shared tables.",
+        "nodes": [],
+        "nodeNames": [],
+        "edges": [],
+        "references": [
+          "NIST SP 800-53 r5 — AC-4 Information Flow Enforcement",
+          "GDPR Art. 5(1)(c) — minimisation via fewer copies",
+          "FFIEC AIO Booklet (2021) — data governance & lineage expectations"
+        ]
+      }
+    ]
+  },
+  "structural": [],
+  "verdict": {
+    "pass": false,
+    "reasons": [
+      "Rule engine: AI direct database access (Agentforce Service Agent and Data 360)"
+    ]
+  }
+}
