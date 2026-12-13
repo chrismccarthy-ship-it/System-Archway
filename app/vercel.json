@@ -3,6 +3,7 @@
     "api/generate.mjs": { "maxDuration": 120, "includeFiles": "public/index.html" },
     "api/agent.mjs": { "maxDuration": 300, "includeFiles": "public/index.html" },
     "api/health.mjs": { "includeFiles": "public/index.html" },
-    "api/evals.mjs": { "includeFiles": "evals/latest.json" }
+    "api/evals.mjs": { "includeFiles": "evals/latest.json" },
+    "api/import/extract.mjs": { "maxDuration": 120, "includeFiles": "public/index.html" }
   }
 }

@@ -1,0 +1,11 @@
+{
+  "description": "Three boxes left to right. The first arrow is labelled REST; the second has no label. Nothing states authentication, encryption or data classification.",
+  "files": ["diagram.png", "diagram.jpg", "diagram.webp", "diagram.gif"],
+  "gold": {
+    "components": ["Mobile App", "API Gateway", "Core Banking"],
+    "relationships": [
+      { "from": "Mobile App", "to": "API Gateway", "stated": { "protocol": "REST" } },
+      { "from": "API Gateway", "to": "Core Banking", "stated": {} }
+    ]
+  }
+}

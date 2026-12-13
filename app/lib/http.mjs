@@ -36,12 +36,14 @@ export function passcodeOk(req) {
 // A simple per-address limit so a shared link cannot run up a bill. It lives in memory, so on a
 // serverless host it is a soft limit. The hard limit is the spend cap on the OpenAI project.
 const hits = new Map();
-export function rateLimited(req, { max = Number(process.env.ARCHWAY_RATE_MAX ?? 30), windowMs = 10 * 60 * 1000 } = {}) {
+// `bucket` gives an endpoint its own count, so a costly one can have a tighter limit.
+export function rateLimited(req, { max = Number(process.env.ARCHWAY_RATE_MAX ?? 30), windowMs = 10 * 60 * 1000, bucket = '' } = {}) {
   const ip = String(req.headers['x-forwarded-for'] || req.socket?.remoteAddress || 'local').split(',')[0].trim();
+  const key = bucket ? `${bucket}:${ip}` : ip;
   const now = Date.now();
-  const recent = (hits.get(ip) || []).filter((t) => now - t < windowMs);
+  const recent = (hits.get(key) || []).filter((t) => now - t < windowMs);
   recent.push(now);
-  hits.set(ip, recent);
+  hits.set(key, recent);
   return recent.length > max;
 }
 

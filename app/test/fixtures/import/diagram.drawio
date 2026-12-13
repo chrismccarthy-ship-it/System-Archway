@@ -1,0 +1,7 @@
+<mxfile host="app.diagrams.net"><diagram name="Page-1"><mxGraphModel><root><mxCell id="0"/><mxCell id="1" parent="0"/>
+<mxCell id="m" value="Mobile App" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="40" y="150" width="220" height="100" as="geometry"/></mxCell>
+<mxCell id="g" value="API Gateway" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="340" y="150" width="220" height="100" as="geometry"/></mxCell>
+<mxCell id="c" value="Core Banking" style="rounded=0;" vertex="1" parent="1"><mxGeometry x="640" y="150" width="220" height="100" as="geometry"/></mxCell>
+<mxCell id="e1" value="REST" edge="1" parent="1" source="m" target="g"><mxGeometry relative="1" as="geometry"/></mxCell>
+<mxCell id="e2" value="" edge="1" parent="1" source="g" target="c"><mxGeometry relative="1" as="geometry"/></mxCell>
+</root></mxGraphModel></diagram></mxfile>

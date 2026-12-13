@@ -10,11 +10,18 @@
     "start": "node server.mjs",
     "test": "node --test \"test/*.test.mjs\"",
     "evals": "node evals/run.mjs",
-    "templates": "node templates/build.mjs"
+    "templates": "node templates/build.mjs",
+    "test:e2e": "node test/e2e/import.e2e.mjs",
+    "vendor:pdfjs": "node -e \"const fs=require('fs');fs.mkdirSync('public/vendor/pdfjs',{recursive:true});for(const f of ['build/pdf.min.mjs','build/pdf.worker.min.mjs','LICENSE'])fs.copyFileSync('node_modules/pdfjs-dist/'+f,'public/vendor/pdfjs/'+f.split('/').pop())\"",
+    "evals:import": "node evals/import/run.mjs"
   },
   "dependencies": {
     "@openai/agents": "^0.23.2",
     "openai": "^7.72.0",
+    "pdfjs-dist": "6.5.438",
     "zod": "^4.0.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.63.0"
   }
 }

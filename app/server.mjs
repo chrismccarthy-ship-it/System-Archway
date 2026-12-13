@@ -22,8 +22,9 @@ const routes = {
   '/api/generate': (await import('./api/generate.mjs')).default,
   '/api/agent': (await import('./api/agent.mjs')).default,
   '/api/evals': (await import('./api/evals.mjs')).default,
+  '/api/import/extract': (await import('./api/import/extract.mjs')).default,
 };
-const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.json': 'application/json', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png' };
 const PUBLIC = path.join(ROOT, 'public');
 
 const server = http.createServer(async (req, res) => {

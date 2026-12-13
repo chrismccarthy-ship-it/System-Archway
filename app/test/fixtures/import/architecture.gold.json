@@ -1,0 +1,12 @@
+{
+  "description": "Page 1 of architecture.pdf. The text states REST with OAuth 2.0 for the first connection and nothing for the second.",
+  "files": ["architecture.pdf"],
+  "page": 1,
+  "gold": {
+    "components": ["Mobile App", "API Gateway", "Core Banking"],
+    "relationships": [
+      { "from": "Mobile App", "to": "API Gateway", "stated": { "protocol": "REST", "authentication": "OAuth 2.0" } },
+      { "from": "API Gateway", "to": "Core Banking", "stated": {} }
+    ]
+  }
+}

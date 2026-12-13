@@ -1,0 +1,26 @@
+{
+  "name": "Mobile account lookup",
+  "industry": "Retail Banking",
+  "generatedBy": "Archway",
+  "schemaVersion": 3,
+  "layout": "layer",
+  "nodes": [
+    { "id": "n1", "type": "mobile", "name": "Mobile App", "category": "experience", "layer": "experience", "description": "", "position": { "x": 200, "y": 120 }, "colors": { "primary": null, "secondary": null, "gradient": "none" }, "runtime": null },
+    { "id": "n2", "type": "api-gateway", "name": "API Gateway", "category": "integration", "layer": "integration", "description": "", "position": { "x": 480, "y": 320 }, "colors": { "primary": null, "secondary": null, "gradient": "none" }, "runtime": null },
+    { "id": "n3", "type": null, "name": "Quantum Ledger", "category": null, "layer": null, "description": "", "position": { "x": 760, "y": 520 }, "colors": { "primary": null, "secondary": null, "gradient": "none" }, "runtime": null }
+  ],
+  "edges": [
+    { "id": "e1", "source": "n1", "target": "n2", "protocol": "REST", "label": "getAccount", "communicationType": "sync", "authentication": null, "payload": "JSON", "encryption": null, "direction": "Request / Response", "latency": "—", "volume": "—", "dataClassification": { "pii": null, "financial": true }, "note": "", "runtime": null },
+    { "id": "e2", "source": "n2", "target": "n3", "label": null, "note": "", "runtime": null },
+    { "id": "e3", "source": "n1", "target": "n3", "protocol": "SFTP", "label": "nightly file", "communicationType": "batch", "authentication": "None", "payload": "CSV", "encryption": "None", "direction": "One-way", "latency": "—", "volume": "1 file / day", "dataClassification": { "pii": false, "financial": false }, "note": "", "runtime": null }
+  ],
+  "story": [],
+  "provenance": {
+    "schema": "archway.provenance/0.1",
+    "proposal": { "id": "imp_00000000000001", "contract": "archway.import-proposal", "version": "0.1.0" },
+    "sources": [{ "id": "src1", "kind": "image", "filename": "whiteboard.png", "sha256": "0000" }],
+    "evidence": [{ "id": "ev1", "sourceId": "src1", "kind": "protocol", "quote": "REST", "verification": "unverified" }],
+    "nodes": { "n3": { "confirmed": false, "properties": { "type": { "status": "unknown", "evidence": [], "verification": "unverified" } } } },
+    "edges": { "e1": { "confirmed": false, "properties": { "protocol": { "status": "stated", "evidence": ["ev1"], "verification": "unverified" }, "authentication": { "status": "unknown", "evidence": [], "verification": "unverified" } } } }
+  }
+}
