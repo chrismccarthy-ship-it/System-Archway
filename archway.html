@@ -365,6 +365,29 @@ select.tchip{appearance:none;border:1px solid var(--line2);color:var(--text);pad
   #zoomctl button{width:40px;height:40px}
   .edge path.hit{stroke-width:24}
 }
+
+/* Agent Ops live overlay */
+#livepill{display:none;position:absolute;left:12px;top:12px;z-index:30;align-items:center;gap:10px;flex-wrap:wrap;max-width:calc(100% - 24px);padding:7px 12px;border-radius:10px;background:var(--glass);backdrop-filter:blur(10px);border:1px solid var(--line2);font-size:11.5px;color:var(--text);font-family:var(--mono)}
+#livepill.open{display:flex}
+#livepill b{font-family:var(--disp);font-size:12.5px}
+#livepill .lp-chip{padding:1px 7px;border-radius:999px;border:1px solid var(--line2);color:var(--c-int);font-size:10px}
+#livepill .lp-mut,.rtcard .lp-mut{color:var(--faint)}
+.lp-dot{display:inline-block;width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+#livepill .lp-leg{display:inline-flex;gap:6px;align-items:center;color:var(--mut);font-size:10px}#livepill .lp-leg i{display:inline-block;width:8px;height:8px;border-radius:50%}
+#livepill .smallbtn{text-decoration:none}
+.edge.live path.vis{stroke-width:2.4}
+.edge.live-run path.vis{stroke-dasharray:7 6;animation:dashflow 1.1s linear infinite}
+.edge.live-bad path.vis{filter:drop-shadow(0 0 7px rgba(241,109,109,.65))}
+.edge.live-good path.vis{filter:drop-shadow(0 0 4px rgba(74,222,128,.35))}
+.node .livebadge circle.pulse{animation:livepulse 1.4s ease-in-out infinite}
+@keyframes livepulse{0%,100%{opacity:1}50%{opacity:.35}}
+.rtcard{margin:6px 0 8px;padding:9px 10px;border:1px solid var(--line);border-left:3px solid var(--c-int);border-radius:8px;background:var(--panel2);font-size:11.5px}
+.rtcard .rt-l{font-weight:600;display:flex;gap:7px;align-items:center;margin-bottom:6px}
+.rtcard .rt-k{display:grid;grid-template-columns:auto 1fr auto 1fr auto 1fr;gap:2px 8px;font-family:var(--mono);font-size:10.5px;color:var(--mut)}.rtcard .rt-k b{color:var(--text);font-weight:600}
+.rtcard .rt-ag{margin-top:6px;color:var(--mut);font-size:11px}
+.rtcard .rt-inc{margin-top:6px;display:grid;gap:5px;font-size:11px;color:var(--mut)}.rtcard .rt-inc .sev{font-size:9px;padding:0 5px;border:1px solid;border-radius:999px;font-family:var(--mono)}.rtcard .mono{font-family:var(--mono)}
+.rtcard .rt-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.rtcard .rt-acts .smallbtn{text-decoration:none}
+@media (prefers-reduced-motion: reduce){.edge.live-run path.vis,.node .livebadge circle.pulse{animation:none}}
 </style>
 </head>
 <body>
@@ -381,6 +404,9 @@ select.tchip{appearance:none;border:1px solid var(--line2);color:var(--text);pad
   <button class="btn" id="btn-theme" title="Toggle light / dark theme">☀ Light</button>
   <button class="btn" id="btn-brand" title="Brand from a URL · Noun Project icons">◈ Brand</button>
   <select class="btn" id="templatesel" title="Load template">
+    <optgroup label="Agentic Integration">
+      <option value="agentfabric">Agentic Integration Fabric (Agent Ops)</option>
+    </optgroup>
     <optgroup label="Banking &amp; Payments">
       <option value="bank">AI Banking Assistant</option>
       <option value="fraud">Real-Time Fraud Detection</option>
@@ -412,6 +438,8 @@ select.tchip{appearance:none;border:1px solid var(--line2);color:var(--text);pad
   <button class="btn" id="btn-optimize" title="Inspect the diagram and suggest improvements you can accept or reject">✨ Optimize</button>
   <button class="btn" id="btn-export">⤓ JSON</button>
   <button class="btn" id="btn-pdf" title="Export a print-ready PDF of the diagram, legend and findings">⎙ PDF</button>
+  <button class="btn" id="btn-live" title="Overlay live health from Agent Ops (Cobalt executions, incidents) on this diagram">⚡ Live</button>
+  <a class="btn" id="btn-agentops" href="agent-ops.html" title="Agent Ops — build AI agents and Cobalt integrations, trace executions, route alerts to email / Slack / Teams / webhooks, export reports" style="text-decoration:none">⚙ Agent Ops</a>
   <div id="verpop">
     <h5>Architecture versions</h5>
     <button class="btn primary" id="btn-savever" style="width:100%">＋ Save current version</button>
@@ -447,6 +475,7 @@ select.tchip{appearance:none;border:1px solid var(--line2);color:var(--text);pad
       <button class="tchip" id="btn-autolayout" title="Re-lay out by flow rank and neighbor barycenter">⌗ Auto Layout</button>
       <button class="tchip" id="btn-underlay" style="display:none" title="Uploaded diagram underlay — opacity and remove">🖼 Underlay</button>
     </div>
+    <div id="livepill"></div>
     <div id="layerpop"></div>
     <div id="optpanel"></div>
     <button id="fab-add" title="Add a component">＋</button>
@@ -890,6 +919,61 @@ function N(id,type,name,x,y,extra){const tm=TYPEMAP[type]||{};const cat=(extra&&
 function E(id,s,t,protocol,mode,o){return {id,s,t,protocol,mode,label:'',auth:'OAuth 2.0',payload:'JSON',enc:'TLS 1.3',dir:'Request / Response',latency:'~120 ms',volume:'—',pii:false,fin:false,note:'',...(o||{})};}
 
 const TEMPLATES={
+agentfabric:{
+ name:'Agentic Integration Fabric — Refold / Cobalt', industry:'Cross-industry · Agentic integration',
+ nodes:[
+  N('cust','customer','Customer',120,46),
+  N('rep','employee','Service Rep',420,46,{desc:'Works disputes and cases in Salesforce. Receives the agent’s drafted case plan.'}),
+  N('eng','employee','Integration On-call',1540,46,{desc:'Receives Agent Ops alerts by email, Slack, Teams or PagerDuty and owns the runbooks.'}),
+  N('agent','ai-agent','Workflow Agents',420,196,{desc:'Refold Workflow Code Agents: Dispute Intake, Order-to-Cash, KYC, Hire-to-Provision, Revenue Rollup. Each is a trigger + Cobalt workflows + model policy + guardrails.'}),
+  N('gw','llm-gateway','AI Gateway',700,196,{desc:'Refold-managed by default, or bring-your-own OpenRouter, Amazon Bedrock or Google Vertex AI. Masks PII before inference.'}),
+  N('llm','llm','LLM',980,196,{desc:'Inference inside the chosen gateway. Receives tokenised context only.'}),
+  N('sfdc','crm','Salesforce',120,346,{c1:'#00A1E0',c2:'#1B6FD0',grad:'d',rt:{app:'salesforce'},desc:'Cases, disputes and closed-won opportunities trigger the agents; the agent writes case plans and users back.'}),
+  N('snow','servicenow','ServiceNow',420,346,{rt:{app:'servicenow'}}),
+  N('wday','workday','Workday',700,346,{rt:{app:'workday'}}),
+  N('sap','erp','SAP S/4HANA',980,346,{rt:{app:'sap'},desc:'Sales orders are created from Salesforce opportunities; pricing conditions are validated on the way in.'}),
+  N('ns','erp','NetSuite',1260,346,{rt:{app:'netsuite'}}),
+  N('slack','collab','Slack',1540,346,{rt:{app:'slack'},desc:'#agent-ops-alerts channel.'}),
+  N('trig','webhook','Event Triggers',120,496,{desc:'Cobalt application triggers (case.created, opportunity.closed_won, hire.completed) plus schedules and API calls.'}),
+  N('refold','ipaas','Refold (Cobalt) Runtime',700,496,{desc:'Executes the workflows: connectors, field mapping, retries, per-node traces. Every run is observable in Agent Ops.'}),
+  N('ops','middleware','Agent Ops Console',1260,496,{desc:'This repo’s agent-ops.html: incidents, routing rules, notification channels, analytics and reports over Cobalt executions.'}),
+  N('dw','data-warehouse','Snowflake',980,646,{rt:{app:'snowflake'},desc:'Finance mart for the nightly revenue roll-up.'}),
+  N('fis','core-banking','FIS Core Banking',420,796,{rt:{app:'fis'},desc:'System of record for accounts and KYC status. Reached only through the governed workflow.'}),
+  N('pay','payments','Payment Rails',700,796,{desc:'Target of the (still draft) reconciliation workflow.'})
+ ],
+ edges:[
+  E('f1','cust','rep','Human','human',{auth:'MFA',payload:'—',enc:'—',latency:'—',pii:true,note:'Customer raises a dispute by phone or chat.'}),
+  E('f2','rep','sfdc','Human','human',{auth:'SSO',payload:'—',enc:'—',latency:'—',pii:true}),
+  E('f3','sfdc','trig','Event','event',{label:'case.created',payload:'JSON',dir:'Publish',rt:{workflow:'wf_case_sync'},pii:true,note:'Salesforce platform event delivered to a Cobalt trigger.'}),
+  E('f4','wday','trig','Event','event',{label:'hire.completed',payload:'JSON',dir:'Publish',rt:{workflow:'wf_hcm_onboard'},pii:true}),
+  E('f5','trig','refold','Event','event',{label:'Trigger fan-out',dir:'Publish',note:'Each event, schedule or API call starts one execution.'}),
+  E('f6','refold','agent','Agent API','sync',{label:'Dispute Intake',rt:{workflow:'wf_dispute_intake'},pii:true,latency:'~1.2 s',note:'Agent nodes inside the workflow classify the dispute and draft the case plan.'}),
+  E('f7','agent','gw','LLM Inference','sync',{latency:'~800 ms',note:'Prompts pass the gateway, which tokenises PAN / SSN before the model sees them.'}),
+  E('f8','gw','llm','LLM Inference','sync',{latency:'~700 ms',note:'Masked context only.'}),
+  E('f9','sfdc','refold','REST','sync',{label:'Order-to-Cash',dir:'Bidirectional',rt:{workflow:'wf_order_to_cash'},pii:true,fin:true,latency:'~90 ms',note:'Closed-won opportunity → SAP sales order; order number written back.'}),
+  E('f10','refold','sap','REST','sync',{label:'Create sales order',auth:'OAuth 2.0',rt:{workflow:'wf_order_to_cash'},fin:true,latency:'~140 ms'}),
+  E('f11','refold','snow','REST','sync',{label:'Incident sync',rt:{workflow:'wf_case_sync'},pii:true,latency:'~110 ms'}),
+  E('f12','refold','fis','REST','sync',{label:'KYC refresh',auth:'mTLS + OAuth 2.0',rt:{workflow:'wf_kyc_refresh'},pii:true,fin:true,latency:'~230 ms',note:'Scheduled every 4 hours.'}),
+  E('f13','refold','ns','REST','sync',{label:'Invoice pull',rt:{workflow:'wf_revenue_rollup'},fin:true,latency:'~180 ms'}),
+  E('f14','refold','dw','Batch','batch',{label:'Revenue rollup',auth:'Service Account',payload:'Parquet',rt:{workflow:'wf_revenue_rollup'},fin:true,latency:'nightly'}),
+  E('f15','refold','pay','REST','sync',{label:'Rails reconciliation',rt:{workflow:'wf_draft_payment_rails'},fin:true,note:'Draft workflow — not yet published.'}),
+  E('f16','refold','ops','Webhook','event',{label:'Execution events',dir:'Publish',note:'Statuses, node traces and errors feed the console.'}),
+  E('f17','ops','slack','Webhook','async',{label:'Alerts',note:'Block Kit message per incident, with cooldown.'}),
+  E('f18','ops','eng','Human','human',{auth:'—',payload:'—',enc:'—',latency:'—',label:'Email / Teams / PagerDuty',note:'Routing rules decide who is told, how, and how often.'}),
+  E('f19','agent','sfdc','Agent API','sync',{label:'Case plan write-back',pii:true,latency:'~150 ms',note:'Approval-gated write-back of the drafted plan.'})
+ ],
+ story:[
+  {n:'sfdc',cap:'An opportunity closes in <b>Salesforce</b>. Turn on <b>⚡ Live</b> and every bound connection shows its real 24-hour success rate from Agent Ops.'},
+  {f:'sfdc',t:'refold',cap:'The <b>Order-to-Cash</b> workflow starts in the Refold runtime. In Agent Ops this is one execution with a per-node trace.'},
+  {f:'refold',t:'sap',cap:'Refold creates the <b>SAP sales order</b>. When a pricing condition is missing the node errors — the edge turns amber or red here, and an incident opens in Agent Ops.'},
+  {f:'refold',t:'ops',cap:'Execution events stream to the <b>Agent Ops console</b>, which groups failures into incidents by workflow, error code and node.'},
+  {f:'ops',t:'slack',cap:'A routing rule posts to <b>Slack</b>; a second rule pages on-call for critical codes. Each channel has a cooldown so nobody is flooded.'},
+  {f:'ops',t:'eng',cap:'The on-call engineer follows the runbook, fixes the mapping, and <b>retries from the trace</b> — or from this canvas, in the connection inspector.'},
+  {f:'refold',t:'agent',cap:'Meanwhile the <b>Dispute Intake</b> agent classifies inbound disputes. Its PII masking and approval gate are guardrails you can see per agent.'},
+  {f:'agent',t:'gw',cap:'Model calls go through the <b>AI Gateway</b> — Refold-managed, or your own Bedrock / Vertex / OpenRouter account — with identifiers tokenised first.'},
+  {n:'ops',cap:'Select any bound connection and click <b>▶ Replay failure</b>: the real execution trace plays across this diagram, node by node.'}
+ ]
+},
 bank:{
  name:'AI Banking Assistant — Retail Bank', industry:'Retail Banking',
  nodes:[
@@ -1637,22 +1721,24 @@ function render(){
     const s=node(e.s),t=node(e.t); if(!s||!t)return '';
     if(nodeHidden(s)||nodeHidden(t))return '';
     const g=edgeGeom(e); if(!g)return '';
-    const color=shade(protoColor(e.protocol)), ms=modeStyle(e.mode);
+    const lv=liveEdge(e);
+    const color=lv?liveColor(lv.tone):shade(protoColor(e.protocol)), ms=modeStyle(e.mode);
     const mk=ensureMarker(color,defs);
     const dim=dimming&&!brightE.has(e.id);
     const sel=state.sel&&state.sel.kind==='edge'&&state.sel.id===e.id;
     const glow=(state._glowE&&state._glowE.has(e.id));
-    const txt=(e.label||e.protocol).toUpperCase();
+    const txt=(e.label||e.protocol).toUpperCase()+(lv?` · ${lv.rateTxt}`:'');
     const lw=Math.max(1,txt.length*5.6+14);
     const strokes=ms.virt
       ?`<path class="vis" d="${g.d}" stroke="${color}" stroke-width="5" marker-end="url(#${mk})"/><path class="inner" d="${g.d}" stroke="var(--bg)" stroke-width="2.3"/>`
       :`<path class="vis" d="${g.d}" stroke="${color}" stroke-width="1.8" ${ms.dash?`stroke-dasharray="${ms.dash}"`:''} marker-end="url(#${mk})"/>`;
-    return `<g class="edge ${ms.anim?'anim':''} ${ms.virt?'virt':''} ${dim?'dim':''} ${sel?'sel':''} ${glow?'glow':''} ${risked.has(e.id)?'risked':''}" data-eid="${e.id}">
+    return `<g class="edge ${ms.anim?'anim':''} ${ms.virt?'virt':''} ${dim?'dim':''} ${sel?'sel':''} ${glow?'glow':''} ${risked.has(e.id)?'risked':''} ${lv?'live live-'+lv.tone+(lv.running?' live-run':''):''}" data-eid="${e.id}">
       ${strokes}
       <path class="hit" d="${g.d}"/>
       <g transform="translate(${g.mid[0]-lw/2},${g.mid[1]-8})">
         <rect class="elabel-bg" width="${lw}" height="15" rx="4" stroke="${color}55"/>
         <text class="elabel" x="${lw/2}" y="10.6" text-anchor="middle" fill="${color}">${esc(txt)}</text>
+        ${lv&&lv.inc?`<g transform="translate(${lw},0)"><circle r="7" fill="var(--bad)"/><text y="3" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fff" font-family="var(--mono)">${lv.inc}</text></g>`:''}
       </g>
     </g>`;
   }).join('');
@@ -1690,6 +1776,7 @@ function render(){
       </g>
       <text class="nname" x="56" y="26" fill="${tcol}">${esc(nm)}</text>
       <text class="ntype" x="56" y="41" fill="${scol}">${esc((tm.n||n.type).toUpperCase())}</text>
+      ${liveNodeBadge(n)}
       <circle class="handle" cx="${NW/2}" cy="0" r="5" data-h="1"/>
       <circle class="handle" cx="${NW}" cy="${NH/2}" r="5" data-h="1"/>
       <circle class="handle" cx="${NW/2}" cy="${NH}" r="5" data-h="1"/>
@@ -1955,7 +2042,9 @@ function renderRight(){
         const other=e.s===n.id?node(e.t):node(e.s); const dir=e.s===n.id?'→':'←'; const pc=protoColor(e.protocol);
         return `<div class="connrow" data-goedge="${e.id}"><span style="color:var(--faint);font-family:var(--mono)">${dir}</span><span style="flex:1">${esc(other?other.name:'?')}</span><span class="proto" style="color:${pc};border-color:${pc}55">${esc(e.label||e.protocol)}</span></div>`;
       }).join(''):'<div class="ph" style="padding:4px 2px">No connections yet — drag a handle off this node.</div>'}
+      ${runtimeNodeHTML(n)}
       <button class="dangerbtn" id="insp-del">Delete system</button>`;
+    bindRuntimeNode(n);
     $('#insp-name').oninput=ev=>{n.name=ev.target.value;render();};
     $('#insp-lane').onchange=ev=>{n.lane=ev.target.value;const li=LANES.findIndex(l=>l.id===n.lane);if(state.layout==='layer')n.y=li*LANE_H+(LANE_H-NH)/2;else n.x=li*LANE_W+(LANE_W-NW)/2;render();};
     $('#insp-c1').oninput=ev=>{n.c1=ev.target.value;if(!n.c2)n.c2=n.c1;render();};
@@ -1986,7 +2075,9 @@ function renderRight(){
       <div class="frow"><label>Volume</label><input type="text" id="ei-vol" value="${esc(e.volume)}"></div>
       <div class="frow"><label>Contains PII</label><span class="toggle ${e.pii?'on':''}" id="ei-pii"></span></div>
       <div class="frow"><label>Financial data</label><span class="toggle ${e.fin?'on':''}" id="ei-fin"></span></div>
+      ${runtimeEdgeHTML(e)}
       <button class="dangerbtn" id="ei-del">Delete connection</button>`;
+    bindRuntimeEdge(e);
     $('#ei-proto').onchange=ev=>{e.protocol=ev.target.value;render();renderRight();};
     $('#ei-label').oninput=ev=>{e.label=ev.target.value;render();};
     $('#ei-mode').onchange=ev=>{e.mode=ev.target.value;render();};
@@ -2021,6 +2112,13 @@ const REFS={
  'Event backbone':['AWS Well-Architected — Reliability: asynchronous decoupling','NIST SP 800-204 — service-to-service messaging patterns'],
  'PII masked before the model':['OWASP LLM02 mitigation — redaction before inference','GDPR Art. 25 — Data Protection by Design','NIST Privacy Framework — CT.DP-P Disassociated Processing'],
  'Zero-copy':['NIST SP 800-53 r5 — AC-4 Information Flow Enforcement','GDPR Art. 5(1)(c) — minimisation via fewer copies','FFIEC AIO Booklet (2021) — data governance & lineage expectations'],
+ 'Integration failing in production':['EU DORA Art. 10 — Detection of anomalous activities','FFIEC IT Handbook — Operations: monitoring & incident response','NIST SP 800-53 r5 — SI-4 System Monitoring'],
+ 'Degraded integration':['EU DORA Art. 10 — Detection','AWS Well-Architected — Operational Excellence: observability','NIST SP 800-53 r5 — SI-4 System Monitoring'],
+ 'served by an agent without masking':['OWASP Top 10 for LLM Apps — LLM02: Sensitive Information Disclosure','GDPR Art. 25 — Data Protection by Design','NIST AI RMF 1.0 — Measure'],
+ 'Re-authentication required':['NIST SP 800-53 r5 — IA-5 Authenticator Management','NIST SP 800-63B — session & token lifetimes','PCI DSS v4.0.1 — Req. 8'],
+ 'Undocumented integration':['EU DORA Art. 8 — ICT asset identification & inventory','NIST CSF 2.0 — ID.AM Asset Management','FFIEC AIO Booklet (2021) — architecture documentation'],
+ 'All bound integrations healthy':['EU DORA Art. 10 — Detection','NIST CSF 2.0 — DE.CM Continuous Monitoring'],
+ 'Runtime overlay is using demo data':['NIST CSF 2.0 — DE.CM Continuous Monitoring'],
  'without modeled consent':['GDPR Art. 7 — Conditions for Consent','GLBA Privacy Rule (16 CFR 313) — notice & opt-out','Salesforce Data Cloud — Data Spaces & consent data model']
 };
 function refsFor(title){
@@ -2112,6 +2210,7 @@ function runAnalysis(silent){
   if(hasGw&&hasLLM&&!piiIntoLLM)R.push({sev:'pass',title:'PII masked before the model',nodes:[],edges:[],desc:'Prompts pass an LLM gateway / trust layer; no connection carries raw PII into the LLM.',rec:'Keep prompt logs for audit and verify the masking dictionary covers account numbers, SSNs, and addresses.'});
   if(state.edges.some(e=>e.mode==='virtual'&&e.protocol==='Zero-Copy'))R.push({sev:'pass',title:'Zero-copy data access in use',nodes:[],edges:[],desc:'Some data is federated in place rather than duplicated — fewer copies, one source of truth, lower egress.',rec:'Confirm query-time performance SLAs and access policies on the shared tables.'});
 
+  runtimeFindings(R);
   riskResults=R;
   state._riskedN=new Set(); state._riskedE=new Set();
   R.filter(r=>r.sev==='high').forEach(r=>{r.nodes.forEach(id=>state._riskedN.add(id));r.edges.forEach(id=>state._riskedE.add(id));});
@@ -2355,6 +2454,7 @@ function startStory(){
   showStoryStep();
 }
 function stopStory(){
+  if(state._storyBackup){state.story=state._storyBackup;state._storyBackup=null;}
   state.storyOn=false;clearInterval(state.storyTimer);state.storyTimer=null;
   state._glowN=null;state._glowE=null;
   $('#storycard').classList.remove('open');$('#btn-play').classList.remove('on');
@@ -2656,9 +2756,9 @@ function serialize(){
   return JSON.stringify({
     name:$('#archname').value,
     industry:$('#industrychip').textContent,
-    generatedBy:'Archway', schemaVersion:2, layout:state.layout,
-    nodes:state.nodes.map(n=>({id:n.id,type:n.type,name:n.name,category:n.cat,layer:n.lane,description:n.desc,position:{x:Math.round(n.x),y:Math.round(n.y)},colors:{primary:n.c1||null,secondary:n.c2||null,gradient:n.grad||'none'}})),
-    edges:state.edges.map(e=>({id:e.id,source:e.s,target:e.t,protocol:e.protocol,label:e.label||null,communicationType:e.mode,authentication:e.auth,payload:e.payload,encryption:e.enc,direction:e.dir,latency:e.latency,volume:e.volume,dataClassification:{pii:e.pii,financial:e.fin},note:e.note})),
+    generatedBy:'Archway', schemaVersion:3, layout:state.layout,
+    nodes:state.nodes.map(n=>({id:n.id,type:n.type,name:n.name,category:n.cat,layer:n.lane,description:n.desc,position:{x:Math.round(n.x),y:Math.round(n.y)},colors:{primary:n.c1||null,secondary:n.c2||null,gradient:n.grad||'none'},runtime:n.rt&&n.rt.app?{app:n.rt.app}:null})),
+    edges:state.edges.map(e=>({id:e.id,source:e.s,target:e.t,protocol:e.protocol,label:e.label||null,communicationType:e.mode,authentication:e.auth,payload:e.payload,encryption:e.enc,direction:e.dir,latency:e.latency,volume:e.volume,dataClassification:{pii:e.pii,financial:e.fin},note:e.note,runtime:e.rt&&e.rt.workflow?{workflow:e.rt.workflow}:null})),
     story:state.story
   },null,2);
 }
@@ -2671,12 +2771,14 @@ function deserialize(txt){
     lane:n.layer||catToLane[n.category]||'app',
     x:(n.position&&n.position.x)||200,y:(n.position&&n.position.y)||200,
     desc:n.description||'',
-    c1:(n.colors&&n.colors.primary)||'',c2:(n.colors&&n.colors.secondary)||'',grad:(n.colors&&n.colors.gradient)||'none'
+    c1:(n.colors&&n.colors.primary)||'',c2:(n.colors&&n.colors.secondary)||'',grad:(n.colors&&n.colors.gradient)||'none',
+    rt:(n.runtime&&n.runtime.app)?{app:n.runtime.app}:undefined
   }));
   state.edges=j.edges.map(e=>E(e.id,e.source,e.target,e.protocol||'REST',e.communicationType||'sync',{
     label:e.label||'',auth:e.authentication||'OAuth 2.0',payload:e.payload||'JSON',enc:e.encryption||'TLS 1.3',
     dir:e.direction||'Request / Response',latency:e.latency||'—',volume:e.volume||'—',
-    pii:!!(e.dataClassification&&e.dataClassification.pii),fin:!!(e.dataClassification&&e.dataClassification.financial),note:e.note||''
+    pii:!!(e.dataClassification&&e.dataClassification.pii),fin:!!(e.dataClassification&&e.dataClassification.financial),note:e.note||'',
+    rt:(e.runtime&&e.runtime.workflow)?{workflow:e.runtime.workflow}:undefined
   }));
   state.story=Array.isArray(j.story)?j.story:[];
   state.layout=(j.layout==='swim')?'swim':'layer';
@@ -3510,12 +3612,216 @@ $('#fab-insp').onclick=()=>{
   else{renderRight();rp.classList.add('open');}
 };
 
+/* ---------- Agent Ops live overlay (bridge to agent-ops.html) ----------
+   The canvas embeds agent-ops.html?bridge=1 in a hidden iframe and receives
+   health snapshots over postMessage. Bindings (node.rt.app, edge.rt.workflow)
+   live in the architecture JSON (schemaVersion 3) so they round-trip through Git. */
+const LIVE={on:false,frame:null,snap:null,at:0,timer:null,src:'agent-ops.html?bridge=1'};
+const LIVE_COLORS={good:'#4ADE80',warn:'#F2B84B',bad:'#F16D6D',idle:'#5D7290'};
+function liveColor(t){return LIVE_COLORS[t]||LIVE_COLORS.idle;}
+function liveWf(id){return LIVE.snap&&id?LIVE.snap.workflows.find(w=>w.id===id):null;}
+function liveApp(slug){return LIVE.snap&&slug?LIVE.snap.apps.find(a=>a.slug===slug):null;}
+function liveEdge(e){
+  if(!LIVE.on||!LIVE.snap||!e.rt||!e.rt.workflow)return null;
+  const w=liveWf(e.rt.workflow); if(!w)return null;
+  const tone=w.criticalIncidents>0||(w.successRate>=0&&w.successRate<85)?'bad':(w.openIncidents>0||(w.successRate>=0&&w.successRate<95))?'warn':w.successRate<0?'idle':'good';
+  return {w,tone,inc:w.openIncidents,running:w.running>0,rateTxt:w.successRate<0?(w.published?'NO RUNS':'DRAFT'):`${w.successRate}%`};
+}
+function liveNode(n){
+  if(!LIVE.on||!LIVE.snap||!n.rt||!n.rt.app)return null;
+  const a=liveApp(n.rt.app); if(!a)return null;
+  const tone=a.reauthRequired?'bad':!a.connected?'idle':a.failed24>0?'warn':'good';
+  return {a,tone,inc:a.openIncidents};
+}
+function liveNodeBadge(n){
+  const lv=liveNode(n); if(!lv)return '';
+  const c=liveColor(lv.tone);
+  return `<g class="livebadge" transform="translate(${NW-11},11)"><circle r="5" fill="${c}" stroke="var(--panel)" stroke-width="1.5"${lv.tone==='bad'?' class="pulse"':''}/>${lv.inc?`<g transform="translate(-14,0)"><circle r="6.5" fill="var(--bad)"/><text y="2.9" text-anchor="middle" font-size="8" font-weight="700" fill="#fff" font-family="var(--mono)">${lv.inc}</text></g>`:''}</g>`;
+}
+function liveAgo(){const s=Math.max(0,Math.round((Date.now()-LIVE.at)/1000));return s<60?`${s}s ago`:`${Math.round(s/60)}m ago`;}
+function setLive(on){
+  LIVE.on=!!on;
+  $('#btn-live').classList.toggle('on',LIVE.on);
+  $('#livepill').classList.toggle('open',LIVE.on);
+  if(LIVE.on){
+    if(!LIVE.frame){
+      const f=document.createElement('iframe'); f.id='opsframe'; f.title='Agent Ops bridge'; f.style.display='none'; f.src=LIVE.src;
+      f.onload=()=>{try{f.contentWindow.postMessage({type:'archway:hello'},'*');}catch(_){}};
+      document.body.appendChild(f); LIVE.frame=f;
+    } else {try{LIVE.frame.contentWindow.postMessage({type:'archway:hello'},'*');}catch(_){}}
+    clearInterval(LIVE.timer); LIVE.timer=setInterval(()=>{renderLivePill();if(LIVE.frame&&Date.now()-LIVE.at>30000){try{LIVE.frame.contentWindow.postMessage({type:'archway:hello'},'*');}catch(_){}}},5000);
+    renderLivePill();
+    if(!LIVE.snap)$('#livepill').innerHTML='<span class="lp-dot" style="background:var(--warn)"></span><b>Agent Ops</b><span class="lp-mut">connecting to agent-ops.html…</span>';
+  } else {clearInterval(LIVE.timer);LIVE.timer=null;}
+  runAnalysis(true); render(); renderRight();
+}
+window.addEventListener('message',ev=>{
+  const m=ev.data; if(!m||typeof m!=='object')return;
+  if(m.type==='archway:health'){
+    const first=!LIVE.snap; LIVE.snap=m; LIVE.at=Date.now();
+    if(first&&!state.nodes.some(n=>n.rt&&n.rt.app)&&!state.edges.some(e=>e.rt&&e.rt.workflow))autoBind();
+    if(LIVE.on){renderLivePill();runAnalysis(true);render();renderRight();}
+  }
+  if(m.type==='archway:ack'){toast(m.message||(m.ok?'Done':'Failed'));if(m.ok&&LIVE.frame){try{LIVE.frame.contentWindow.postMessage({type:'archway:hello'},'*');}catch(_){}}}
+});
+function renderLivePill(){
+  const p=$('#livepill'); if(!LIVE.on)return;
+  const s=LIVE.snap; if(!s)return;
+  const t=s.totals, bound=state.edges.filter(e=>e.rt&&e.rt.workflow).length;
+  const rc=t.successRate>=97?'var(--good)':t.successRate>=90?'var(--warn)':'var(--bad)';
+  p.innerHTML=`<span class="lp-dot" style="background:${rc}"></span><b>Agent Ops</b>
+    <span class="lp-chip">${s.mode==='live'?'LIVE':'DEMO'} · ${esc(s.environment)}</span>
+    <span>${t.runs24} runs · <span style="color:${rc}">${t.successRate}%</span> · ${t.failed24} failed</span>
+    <span>${t.openIncidents} open incident${t.openIncidents===1?'':'s'}</span>
+    <span class="lp-mut">${bound} bound connection${bound===1?'':'s'} · ${liveAgo()}</span>
+    <span class="lp-leg"><i style="background:${LIVE_COLORS.good}"></i>≥95% <i style="background:${LIVE_COLORS.warn}"></i>85–95% / incident <i style="background:${LIVE_COLORS.bad}"></i>&lt;85% / critical</span>
+    <button class="smallbtn" id="lp-bind" title="Match systems and connections to Agent Ops apps and workflows by name">⌁ Auto-bind</button>
+    <a class="smallbtn" href="agent-ops.html" target="_blank" rel="noopener">Console ↗</a>`;
+  $('#lp-bind').onclick=()=>autoBind(true);
+}
+/* Heuristic binding: node → Cobalt app slug (by type, then by name); edge → workflow whose app matches an endpoint. */
+const TYPE_TO_APP={salesforce:'salesforce',agentforce:'salesforce',crm:'salesforce',workday:'workday','oracle-hcm':'oracle-fusion',servicenow:'servicenow',fis:'fis',temenos:'temenos','core-banking':'fis',erp:'sap','data-warehouse':'snowflake',collab:'slack'};
+function autoBind(force){
+  if(!LIVE.snap)return;
+  let nb=0, eb=0;
+  state.nodes.forEach(n=>{
+    if(n.rt&&n.rt.app&&!force)return;
+    const nm=n.name.toLowerCase();
+    const byName=LIVE.snap.apps.find(a=>nm.includes(a.name.toLowerCase())||nm.includes(a.slug));
+    const slug=byName?byName.slug:TYPE_TO_APP[n.type];
+    if(slug&&liveApp(slug)&&!(n.rt&&n.rt.app===slug)){n.rt={...(n.rt||{}),app:slug};nb++;}
+  });
+  state.edges.forEach(e=>{
+    if(e.rt&&e.rt.workflow&&!force)return;
+    const s=node(e.s),t=node(e.t); if(!s||!t)return;
+    const cand=[t,s].map(x=>x.rt&&x.rt.app).filter(Boolean);
+    for(const slug of cand){
+      const ws=LIVE.snap.workflows.filter(w=>w.slug===slug&&w.published);
+      if(ws.length===1){if(!(e.rt&&e.rt.workflow===ws[0].id)){e.rt={...(e.rt||{}),workflow:ws[0].id};eb++;}break;}
+    }
+  });
+  if(nb||eb)toast(`Bound ${nb} system${nb===1?'':'s'} and ${eb} connection${eb===1?'':'s'} to Agent Ops — adjust in the Inspector`);
+  else if(force)toast('Nothing new to bind — set bindings in the Inspector');
+  runAnalysis(true); render(); renderRight(); renderLivePill();
+}
+function opsLink(path){return 'agent-ops.html#'+path;}
+function runtimeNodeHTML(n){
+  if(!LIVE.snap)return `<div class="sect">Runtime · Agent Ops</div><div class="ph" style="padding:4px 2px">Turn on <b>⚡ Live</b> in the toolbar to bind this system to a Cobalt application and see its health here.</div>`;
+  const lv=liveNode(n), a=lv&&lv.a;
+  return `<div class="sect">Runtime · Agent Ops</div>
+    <div class="frow"><label>Cobalt app</label><select id="rt-app"><option value="">— not bound —</option>${LIVE.snap.apps.map(x=>`<option value="${esc(x.slug)}" ${n.rt&&n.rt.app===x.slug?'selected':''}>${esc(x.name)}</option>`).join('')}</select></div>
+    ${a?`<div class="rtcard" style="border-left-color:${liveColor(lv.tone)}">
+      <div class="rt-l"><span class="lp-dot" style="background:${liveColor(lv.tone)}"></span>${a.reauthRequired?'Re-authentication required':a.connected?'Connected':'Not connected'}</div>
+      <div class="rt-k"><span>runs 24h</span><b>${a.runs24}</b><span>failed</span><b style="color:${a.failed24?'var(--bad)':'inherit'}">${a.failed24}</b><span>incidents</span><b style="color:${a.openIncidents?'var(--bad)':'inherit'}">${a.openIncidents}</b></div>
+      <div class="rt-acts"><a class="smallbtn" target="_blank" rel="noopener" href="${opsLink('/integrations')}">${a.reauthRequired?'Re-authenticate ↗':'Integrations ↗'}</a><a class="smallbtn" target="_blank" rel="noopener" href="${opsLink('/observability?q='+encodeURIComponent(a.name))}">Executions ↗</a></div>
+    </div>`:''}`;
+}
+function bindRuntimeNode(n){const el=$('#rt-app');if(!el)return;el.onchange=ev=>{n.rt={...(n.rt||{}),app:ev.target.value||undefined};if(!n.rt.app)delete n.rt.app;runAnalysis(true);render();renderRight();};}
+function runtimeEdgeHTML(e){
+  if(!LIVE.snap)return `<div class="sect">Runtime · Agent Ops</div><div class="ph" style="padding:4px 2px">Turn on <b>⚡ Live</b> to bind this connection to a Cobalt workflow and overlay its success rate, incidents and traces.</div>`;
+  const lv=liveEdge(e), w=lv&&lv.w;
+  const ag=w&&w.agentId&&LIVE.snap.agents.find(a=>a.id===w.agentId);
+  const inc=w?LIVE.snap.incidents.filter(i=>i.workflowId===w.id):[];
+  const lastFail=w&&w.lastFailedExecutionId&&LIVE.snap.executions.find(x=>x.id===w.lastFailedExecutionId);
+  const last=w&&w.lastExecutionId&&LIVE.snap.executions.find(x=>x.id===w.lastExecutionId);
+  return `<div class="sect">Runtime · Agent Ops</div>
+    <div class="frow"><label>Cobalt workflow</label><select id="rt-wf"><option value="">— not bound —</option>${LIVE.snap.workflows.map(x=>`<option value="${esc(x.id)}" ${e.rt&&e.rt.workflow===x.id?'selected':''}>${esc(x.name)}${x.published?'':' (draft)'}</option>`).join('')}</select></div>
+    ${w?`<div class="rtcard" style="border-left-color:${liveColor(lv.tone)}">
+      <div class="rt-l"><span class="lp-dot" style="background:${liveColor(lv.tone)}"></span>${w.successRate<0?(w.published?'No runs in 24h':'Unpublished draft'):`${w.successRate}% success · p95 ${(w.p95Ms/1000).toFixed(1)}s`}${lv.running?' · <span style="color:var(--warn)">running</span>':''}</div>
+      <div class="rt-k"><span>runs 24h</span><b>${w.runs24}</b><span>failed</span><b style="color:${w.failed24?'var(--bad)':'inherit'}">${w.failed24}</b><span>incidents</span><b style="color:${w.openIncidents?'var(--bad)':'inherit'}">${w.openIncidents}</b></div>
+      ${ag?`<div class="rt-ag">Agent <b>${esc(ag.name)}</b> · ${esc(ag.gateway)}/${esc(ag.model)} · ${ag.piiMasking?'PII masking on':'<span style="color:var(--bad)">PII masking off</span>'}${ag.approvalRequired?' · approval gate':''}</div>`:''}
+      ${inc.length?`<div class="rt-inc">${inc.slice(0,3).map(i=>`<div><span class="sev" style="color:${i.severity==='critical'||i.severity==='high'?'var(--bad)':'var(--warn)'};border-color:currentColor">${esc(i.severity.toUpperCase())}</span> <b class="mono">${esc(i.code)}</b> ×${i.count}<br><span class="lp-mut">${esc(i.message)}</span></div>`).join('')}</div>`:''}
+      <div class="rt-acts">
+        <a class="smallbtn" target="_blank" rel="noopener" href="${opsLink('/observability?workflow='+encodeURIComponent(w.id))}">Executions ↗</a>
+        ${w.openIncidents?`<a class="smallbtn" target="_blank" rel="noopener" href="${opsLink('/errors?workflow='+encodeURIComponent(w.id))}">Incidents ↗</a>`:''}
+        ${last?`<button class="smallbtn" id="rt-replay">▶ Replay last run</button>`:''}
+        ${lastFail?`<button class="smallbtn" id="rt-replayfail">▶ Replay failure</button><button class="smallbtn" id="rt-retry">↻ Retry failed</button>`:''}
+      </div>
+    </div>`:''}`;
+}
+function bindRuntimeEdge(e){
+  const el=$('#rt-wf'); if(!el)return;
+  el.onchange=ev=>{e.rt={...(e.rt||{}),workflow:ev.target.value||undefined};if(!e.rt.workflow)delete e.rt.workflow;runAnalysis(true);render();renderRight();};
+  const w=liveWf(e.rt&&e.rt.workflow); if(!w)return;
+  const rp=$('#rt-replay'); if(rp)rp.onclick=()=>replayExecution(LIVE.snap.executions.find(x=>x.id===w.lastExecutionId),e);
+  const rf=$('#rt-replayfail'); if(rf)rf.onclick=()=>replayExecution(LIVE.snap.executions.find(x=>x.id===w.lastFailedExecutionId),e);
+  const rt=$('#rt-retry'); if(rt)rt.onclick=()=>{if(!LIVE.frame)return;rt.textContent='Retrying…';LIVE.frame.contentWindow.postMessage({type:'archway:retry',executionId:w.lastFailedExecutionId},'*');};
+}
+/* Replay a real execution trace as a story on the diagram: each trace node is mapped to a canvas
+   system (bound app, then type), and consecutive systems glow with the node's status and timing. */
+const TRACE_TYPE_FALLBACK={llm:['llm','llm-gateway','ai-agent','agentforce'],transform:['ipaas','mulesoft','middleware','etl'],trigger:['webhook','event-bus','platform-events'],slack:['collab'],msteams:['collab']};
+function resolveTraceNode(tn,e){
+  const byApp=state.nodes.find(n=>n.rt&&n.rt.app===tn.type); if(byApp)return byApp.id;
+  const types=TRACE_TYPE_FALLBACK[tn.type]||[tn.type];
+  const byType=state.nodes.find(n=>types.includes(n.type)); if(byType)return byType.id;
+  if(tn.type==='trigger')return e.s;
+  return null;
+}
+function replayExecution(ex,e){
+  if(!ex){toast('No execution to replay');return;}
+  const steps=[]; let prev=null;
+  const ms=v=>v==null?'':` · ${v>=1000?(v/1000).toFixed(1)+' s':v+' ms'}`;
+  ex.nodes.forEach(tn=>{
+    const id=resolveTraceNode(tn,e); if(!id)return;
+    const st=tn.status.replace(/_/g,' ');
+    const bad=/Errored|Timed|Rejected/.test(tn.status);
+    const cap=`<b>${esc(tn.name)}</b> <span style="color:${bad?'var(--bad)':'var(--good)'}">${esc(st)}</span>${ms(tn.durationMs)}${tn.error?`<br><span style="color:var(--bad)">${esc(tn.error)}</span>`:''}`;
+    if(prev&&prev!==id)steps.push({f:prev,t:id,cap}); else steps.push({n:id,cap});
+    prev=id;
+  });
+  if(!steps.length){toast('Trace nodes could not be mapped to systems on the canvas — bind the apps first');return;}
+  steps.unshift({n:steps[0].n||steps[0].f,cap:`Replaying <b>${esc(ex.id)}</b> · ${esc(ex.status)} · started ${new Date(ex.createdAt).toLocaleString()}${ex.error?`<br><span style="color:var(--bad)">${esc(ex.error)}</span>`:''}`});
+  if(state.storyOn)stopStory();
+  if(!state._storyBackup)state._storyBackup=state.story;
+  state.story=steps; startStory();
+}
+function runtimeFindings(R){
+  if(!LIVE.on||!LIVE.snap)return;
+  const bound=state.edges.filter(e=>e.rt&&e.rt.workflow);
+  bound.forEach(e=>{
+    const lv=liveEdge(e); if(!lv)return; const w=lv.w, s=node(e.s), t=node(e.t);
+    if(lv.tone==='bad'){
+      const inc=LIVE.snap.incidents.filter(i=>i.workflowId===w.id);
+      R.push({sev:'high',title:'Integration failing in production: '+(e.label||`${s.name} → ${t.name}`),nodes:[e.s,e.t],edges:[e.id],
+        desc:`${w.name} is at ${w.successRate<0?'no completed runs':w.successRate+'% success'} over 24h${inc.length?` with ${inc.length} open incident${inc.length>1?'s':''} (${[...new Set(inc.map(i=>i.code))].join(', ')})`:''}.${w.lastError?' Last error: '+w.lastError:''}`,
+        rec:`Open the incident in <b>Agent Ops</b>, follow its runbook, and retry from the trace. Until it is green this connection on the diagram is a design intent, not a working integration.`});
+    } else if(lv.tone==='warn'&&w.successRate>=0){
+      R.push({sev:'medium',title:'Degraded integration: '+(e.label||`${s.name} → ${t.name}`),nodes:[e.s,e.t],edges:[e.id],
+        desc:`${w.name} is at ${w.successRate}% success over 24h${w.openIncidents?` with ${w.openIncidents} open incident${w.openIncidents>1?'s':''}`:''}.`,
+        rec:`Review the failing node in the execution trace; most degradations are rate limits or schema drift that the <b>Mapping Agent</b> can repair with approval.`});
+    }
+    const ag=w.agentId&&LIVE.snap.agents.find(a=>a.id===w.agentId);
+    if(e.pii&&ag&&!ag.piiMasking){
+      R.push({sev:'high',title:'PII connection served by an agent without masking',nodes:[e.s,e.t],edges:[e.id],
+        desc:`${e.label||e.protocol} is marked as carrying PII, but the agent that runs it (${ag.name}, ${ag.gateway}/${ag.model}) has PII masking switched off.`,
+        rec:`Enable <b>PII masking before model calls</b> in the agent's guardrails, or route this workflow through an LLM gateway that tokenises identifiers.`});
+    }
+  });
+  state.nodes.forEach(n=>{const lv=liveNode(n);if(lv&&lv.a.reauthRequired)R.push({sev:'medium',title:'Re-authentication required: '+n.name,nodes:[n.id],edges:state.edges.filter(e=>e.s===n.id||e.t===n.id).map(e=>e.id),
+    desc:`The Cobalt connection to ${lv.a.name} has expired. Every workflow touching it fails at the fetch step until it is reconnected.`,
+    rec:`Re-authenticate under <b>Integrations</b> in Agent Ops, then retry the failed executions. Consider proactive token refresh for this connector.`});});
+  const boundIds=new Set(bound.map(e=>e.rt.workflow));
+  const undocumented=LIVE.snap.workflows.filter(w=>w.published&&w.runs24>0&&!boundIds.has(w.id));
+  if(undocumented.length)R.push({sev:'medium',title:'Undocumented integration'+(undocumented.length>1?'s':'')+' running in Cobalt',nodes:[],edges:[],
+    desc:`${undocumented.map(w=>`${w.name} (${w.runs24} runs/24h)`).join('; ')} ${undocumented.length>1?'are':'is'} executing but ${undocumented.length>1?'are':'is'} not bound to any connection on this diagram.`,
+    rec:`Either draw the connection and bind it, or confirm the workflow should be retired. An architecture that omits live integrations fails the ICT asset inventory expectation.`});
+  if(bound.length&&!R.some(r=>r.title.startsWith('Integration failing')||r.title.startsWith('Degraded')))R.push({sev:'pass',title:'All bound integrations healthy',nodes:[],edges:[],desc:`${bound.length} connection${bound.length>1?'s are':' is'} bound to Cobalt workflows and all are at or above 95% success over 24h with no open incidents.`,rec:'Keep the bindings in the exported JSON so every architecture review starts from measured, not assumed, health.'});
+  if(LIVE.snap.mode==='demo')R.push({sev:'low',title:'Runtime overlay is using demo data',nodes:[],edges:[],desc:'Agent Ops is in demo mode; the health shown is generated. Add a Cobalt session token in Agent Ops → Settings for real executions.',rec:'For a customer workshop, bind their real workflows and re-run the analysis live.'});
+}
+
+$('#btn-live').onclick=()=>{setLive(!LIVE.on);toast(LIVE.on?'Live overlay on — reading Agent Ops':'Live overlay off');};
+
 /* ---------- boot ---------- */
 buildLibrary();
 renderLegend();
 loadTemplate('bank');
+(()=>{const qp=new URLSearchParams(location.search);const t=qp.get('template');if(t&&TEMPLATES[t]){loadTemplate(t);$('#templatesel').value=t;}if(qp.get('live')==='1')setLive(true);})();
 setTimeout(()=>{
   $('#assistant').classList.add('open');
+  if(new URLSearchParams(location.search).get('template')==='agentfabric'){
+    $('#asst-log').innerHTML=`<div class="msg ai">This is the <b>Agentic Integration Fabric</b>: Salesforce, Workday, SAP, ServiceNow, NetSuite, FIS and Snowflake wired through the <b>Refold (Cobalt) runtime</b>, with <b>Agent Ops</b> watching every execution. ${LIVE.on?'<b>⚡ Live</b> is on — each bound connection shows its real 24-hour success rate, incidents and a replayable trace from the console. ':''}Click a red or amber connection to see the failing workflow, follow its runbook, <b>retry</b> from the inspector, or run <b>◎ Analyze</b> to see runtime findings next to the design-time ones. Switch Agent Ops to a real Cobalt session token and the same diagram reads production.</div>`;
+    return;
+  }
   $('#asst-log').innerHTML=`<div class="msg ai">This is the reference architecture for an <b>AI banking assistant</b> at a retail bank. The customer’s question flows through Salesforce to an AI agent, which reaches core banking <b>only through MCP tools and a governed MuleSoft layer</b> — the model never touches the system of record. Click any system or line to inspect it (colors, protocols, labels are all editable), run <b>◎ Analyze</b> for risks, <b>⇄ Compare Paths</b> for scored alternatives, or <b>▶ Play</b> to walk the flow. And you can just tell me what to build: <i>“build: connect Salesforce to FIS with an AI agent, but don’t expose PII to the LLM.”</i></div>`;
 },600);
 </script>
